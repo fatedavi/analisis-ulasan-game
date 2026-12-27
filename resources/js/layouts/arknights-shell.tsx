@@ -5,6 +5,7 @@ import {
     Menu,
     MessageSquareText,
     RefreshCw,
+    RotateCcw,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
@@ -45,6 +46,13 @@ const nav = [
         href: sentiment.visualization().url,
         icon: BarChart3,
         isActive: (url: string) => url.startsWith('/visualisasi'),
+    },
+    {
+        title: 'Pra-Pemrosesan',
+        code: 'PP-01',
+        href: sentiment.preprocess().url,
+        icon: RotateCcw,
+        isActive: (url: string) => url.startsWith('/pra-pemrosesan'),
     },
 ];
 

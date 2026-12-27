@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\EvaluationController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\PredictController;
+use App\Http\Controllers\Api\PreprocessController;
 use App\Http\Controllers\Api\SummaryController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,3 +25,4 @@ Route::get('/summary', SummaryController::class)->name('api.summary');
 Route::get('/evaluation', EvaluationController::class)->name('api.evaluation');
 Route::get('/healthz', HealthController::class)->name('api.health');
 Route::post('/predict', PredictController::class)->name('api.predict');
+Route::post('/preprocess', PreprocessController::class)->name('api.preprocess');

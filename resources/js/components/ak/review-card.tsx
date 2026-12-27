@@ -2,7 +2,11 @@ import { pct } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { ReviewRow } from '@/types/sentiment';
 
+import { Link } from '@inertiajs/react';
+import { FileText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import StarRating from '@/components/ak/star-rating';
+import sentiment from '@/routes/sentiment';
 
 function fmtDate(date: string | null): string {
     if (!date) {
@@ -63,6 +67,14 @@ export default function ReviewCard({ review }: { review: ReviewRow }) {
                 <span className="ak-mono text-ak-faint text-[10px]">
                     {review.review_id} · FOLD {review.fold}
                 </span>
+                <Link
+                    href={`${sentiment.preprocess().url}?text=${encodeURIComponent(review.review)}`}
+                    as="button"
+                    className="ak-clip-sm border-ak-line bg-ak-raised/60 text-ak-faint hover:border-ak-gold/40 hover:text-ak-muted border px-3 py-1 text-[11px] transition-colors"
+                >
+                    <FileText className="size-3 mr-1" />
+                    Lihat Pra-Pemrosesan
+                </Link>
             </div>
         </article>
     );
