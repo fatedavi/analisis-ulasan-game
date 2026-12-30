@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Play, RefreshCw } from 'lucide-react';
+import { Play, RefreshCw } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 
 import { Head } from '@inertiajs/react';
@@ -28,14 +28,6 @@ const EXAMPLES = [
     'Force close tiap mau login, masa iya chipset dimensity 8500u gk kuat??',
 ];
 
-const STEP_KEYS = [
-    'case_folding',
-    'cleaning',
-    'tokenisasi',
-    'filtering',
-    'stemming',
-] as const;
-
 export default function PraPemrosesan({
     text,
 }: {
@@ -44,7 +36,6 @@ export default function PraPemrosesan({
     const [inputText, setInputText] = useState(text ?? '');
     const [steps, setSteps] = useState<PreprocessStep[]>([]);
     const [textFinal, setTextFinal] = useState('');
-    const [activeStep, setActiveStep] = useState(0);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +50,6 @@ export default function PraPemrosesan({
         setError(null);
         setSteps([]);
         setTextFinal('');
-        setActiveStep(0);
 
         if (inputText.trim().length === 0) {
             setError('Teks ulasan tidak boleh kosong.');
@@ -94,17 +84,12 @@ export default function PraPemrosesan({
             const result = body as PreprocessResponse;
             setSteps(result.steps);
             setTextFinal(result.text_final);
-            setActiveStep(0);
         } catch {
             setError('Jaringan terganggu, coba lagi.');
         } finally {
             setBusy(false);
         }
     }
-
-    const currentStep = steps[activeStep];
-    const isFirst = activeStep === 0;
-    const isLast = activeStep === steps.length - 1;
 
     return (
         <>
@@ -179,58 +164,52 @@ export default function PraPemrosesan({
                                 Hasil Pra-Pemrosesan
                             </span>
                             <span className="ak-mono text-ak-faint text-[11px]">
-                                Tahap {activeStep + 1} dari {steps.length}
+                                {steps.length} tahap
                             </span>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2">
-                            <Button
-                                type="button"
-                onClick={() => setActiveStep((p) => Math.max(p - 1, 0))}
-                                disabled={isFirst || busy}
-                                className="ak-clip-sm border-ak-line bg-ak-raised/60 text-ak-faint px-3 py-1 text-[11px] disabled:opacity-50"
-                            >
-                                <ArrowLeft className="size-3" />
-                                Sebelumnya
-                            </Button>
-                            <Button
-                                type="button"
-                onClick={() => setActiveStep((p) => Math.min(p + 1, steps.length - 1))}
-                                disabled={isLast || busy}
-                                className="ak-clip-sm border-ak-line bg-ak-raised/60 text-ak-faint px-3 py-1 text-[11px] disabled:opacity-50"
-                            >
-                                Berikutnya
-                                <ArrowRight className="size-3" />
-                            </Button>
+                        <div className="flex flex-col gap-3">
+                            {steps.map((step, index) => (
+                                <div
+                                    key={step.key}
+                                    className="ak-clip-sm border-ak-line bg-ak-raised/50 border p-5"
+                                >
+                                    <div className="flex items-baseline justify-between gap-2 mb-1">
+                                        <span
+                                            className="font-display text-ak-muted text-xs font-semibold tracking-[0.2em] uppercase"
+                                        >
+                                            {String(index + 1).padStart(
+                                                2,
+                                                '0',
+                                            )}{' '}
+                                            / {String(steps.length).padStart(
+                                                2,
+                                                '0',
+                                            )}{' '}
+                                            {step.label}
+                                        </span>
+                                        {step.token_count !== null && (
+                                            <span className="ak-mono text-ak-faint text-[11px]">
+                                                {nf.format(
+                                                    step.token_count,
+                                                )}{' '}
+                                                token
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-ak-faint text-sm mb-3">
+                                        {step.deskripsi}
+                                    </p>
+                                    <div className="bg-[#0a0e14] border border-ak-line rounded p-3 text-sm ak-mono whitespace-pre-line break-words">
+                                        {step.output}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
 
-                        {currentStep && (
-                            <div className="ak-clip-sm border-ak-line bg-ak-raised/50 border p-5">
-                                <div className="flex items-baseline justify-between gap-2 mb-1">
-                                    <span
-                                        className="font-display text-ak-muted text-xs font-semibold tracking-[0.2em] uppercase"
-                                    >
-                                        {currentStep.label}
-                                    </span>
-                                    {currentStep.token_count !== null && (
-                                        <span className="ak-mono text-ak-faint text-[11px]">
-                                            {nf.format(
-                                                currentStep.token_count,
-                                            )} token
-                                        </span>
-                                    )}
-                                </div>
-                                <p className="text-ak-faint text-sm mb-3">
-                                    {currentStep.deskripsi}
-                                </p>
-                                <div className="bg-[#0a0e14] border border-ak-line rounded p-3 text-sm ak-mono whitespace-pre-line break-words">
-                                    {currentStep.output}
-                                </div>
-                            </div>
-                        )}
-
                         <p className="ak-mono text-ak-faint text-[11px] mt-2">
-                            Hasil akhir: <code className="text-ak-gold">{textFinal}</code>
+                            Hasil akhir:{' '}
+                            <code className="text-ak-gold">{textFinal}</code>
                         </p>
                     </div>
                 )}
